@@ -1,0 +1,30 @@
+services:
+  api:
+    build: ./backend
+    env_file: .env
+    working_dir: /app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    volumes:
+      - finance_data:/app/data
+    ports:
+      - "8000:8000"
+
+  worker:
+    build: ./backend
+    env_file: .env
+    working_dir: /app
+    command: python -m app.worker
+    volumes:
+      - finance_data:/app/data
+    depends_on:
+      - api
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+
+volumes:
+  finance_data:
